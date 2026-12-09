@@ -46,6 +46,9 @@ export const Header = () => {
                     <NavLink to="/products" className={navLinkClass}>
                         Termékek
                     </NavLink>
+                    {isLoggedIn &&
+                    <NavLink to="/add-product" className={navLinkClass}>
+                        Hirdetés hozzáadása</NavLink>}
                     {isLoggedIn ?
                         <button onClick={handleLogout} className="btn">
                             <MdLogout />
@@ -55,6 +58,8 @@ export const Header = () => {
                             <MdLogin />
                         </NavLink>
                     }
+                    
+
                 </div>
             </div>
         </header>

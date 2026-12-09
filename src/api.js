@@ -33,3 +33,28 @@ export const saveUser = async (user) => {
         console.log(error.message)
     }
 }
+ 
+export const getConditions=async () => {
+    try {
+        const result=await getDocs(collection(db, "conditions"))
+        if (!result.empty) {
+            const conditionList =result.docs.map(doc=>({id:doc.id, ...doc.data()}))
+            return conditionList
+        }
+    } catch (error) {
+        
+        console.log(error.code)
+        console.log(error.message)
+
+    }
+}
+
+export const addProduct = async (product)=> {
+    try {
+        const docRef = await addDoc(conditions(db, "products"),{...product, createdAt:serverTimestamp()})
+        return docRef
+    } catch (error) {
+        console.log(error.message)
+
+    }
+}

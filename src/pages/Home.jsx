@@ -1,14 +1,9 @@
-import React, { useState, useEffect } from 'react'
-import { getCategories } from '../api'
+import React, { useContext } from 'react'
 import { CategoryCard } from '../components/CategoryCard'
+import { CategContext } from '../context/CategContext'
 
 export const Home = () => {
-
-    const [categories, setCategories] = useState([])
-
-    useEffect(() => {
-        getCategories().then(data => setCategories(data))
-    }, [])
+    const { categories } = useContext(CategContext)
 
     return (
         <div className='bg-amber-50  min-h-screen'>
