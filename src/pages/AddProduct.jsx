@@ -1,22 +1,22 @@
-
-import React from 'react'
-import { useContext, useEffect } from 'react'
+import React, { useContext, useState } from 'react'
 import { CategContext } from '../context/CategContext'
 import { useForm } from 'react-hook-form'
 import { UserContext } from '../context/UserContext'
 import { useNavigate } from 'react-router'
 import { addProduct } from '../api'
+import { uploadImage } from '../cloudinaryUtils'
+import Swal from 'sweetalert2'
+
 
 export const AddProduct = () => {
 
-  const navigate = useNavigate()
-  const { user, isLoggedIn } = useContext(UserContext)
+  const [images, setImages] = useState([])
+  const [uploading, setUploading] = useState(false)
 
-  useEffect(() => {
-    if (!isLoggedIn) navigate('/')
-  }, [isLoggedIn, navigate])
+const navigate = useNavigate()
+const { user } = useContext(UserContext)
+const { categories, conditions } = useContext(CategContext)
 
-  const { categories, conditions } = useContext(CategContext)
 
   const {
     register,
@@ -28,19 +28,77 @@ export const AddProduct = () => {
   console.log(categories, conditions)
 
   const addNewProduct = async (data) => {
-    console.log(data)
-    const newProduct = { ...data, uidghg, images: [] }
+
+    if (!user || uploading) return
+
+    if (images.length === 0) {
+        Swal.fire({
+            icon: "warning",
+            title: "Tölts fel legalább egy képet!"
+        })
+        return
+    }
+
+    const newProduct = {
+        ...data,
+        uid: user.uid,
+        images: images
+    }
+
     try {
-      await addProduct(newProduct)
-      console.log("sikeres hozzáadás")
+        await addProduct(newProduct)
+
+        Swal.fire({
+            icon: "success",
+            title: "Sikeres hirdetésfeladás!"
+        })
+
+        reset()
+        setImages([])
+        navigate('/products')
+
     } catch (error) {
-      console.log(error)
+        console.log(error)
+
+        Swal.fire({
+            icon: "error",
+            title: "Sikertelen hirdetésfeladás!"
+        })
+    }
+}
+
+  const handleImageUpload = async (e) => {
+
+    const file = e.target.files[0]
+
+    if (!file) return
+
+    setUploading(true)
+
+    try {
+      const result = await uploadImage(file)
+
+      if (!result) {
+        throw new Error("Sikertelen képfeltöltés!")
+      }
+
+      setImages(prev => [
+        ...prev,
+        {
+          url: result.url,
+          public_id: result.public_id
+        }
+      ])
+
+    } catch (error) {
       Swal.fire({
         icon: "error",
-        title: "Oops...",
-        text: "Something went wrong!",
-        footer: "<a href=\"#\">Why do I have this issue?</a>"
-      });
+        title: "Sikertelen képfeltöltés!"
+      })
+
+    } finally {
+      setUploading(false)
+      e.target.value = ""
     }
   }
 
@@ -87,7 +145,27 @@ export const AddProduct = () => {
 
         <fieldset className="fieldset">
           <label className="label">Termékképek *</label>
-          <div>képfeltöltés később Cloudinaryval...</div>
+
+          <input
+            type="file"
+            accept="image/*"
+            className="file-input"
+            onChange={handleImageUpload}
+            disabled={uploading}
+          />
+
+          {uploading && <p>Kép feltöltése...</p>}
+
+          <div className="flex flex-wrap gap-2">
+            {images.map(image => (
+              <img
+                key={image.public_id}
+                src={image.url}
+                alt="Termékkép"
+                className="w-24 h-24 object-cover rounded-md"
+              />
+            ))}
+          </div>
         </fieldset>
 
         <div>
