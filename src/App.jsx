@@ -16,7 +16,6 @@ const myRouter=createBrowserRouter([{
     {index:true, element: <Home />},
     {path:'products', element: <Products />},
     {path: 'login', element: <Login />},
-    {path: 'add-product', element: <AddProduct />},
     {
             path: 'add-product',
             element: (
