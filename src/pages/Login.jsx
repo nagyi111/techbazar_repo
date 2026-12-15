@@ -2,11 +2,12 @@ import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
 import React from 'react'
 import { auth } from '../firebase'
 import { useNavigate } from 'react-router'
+import { saveUser } from '../api'
 
 const provider = new GoogleAuthProvider() 
-const navigate=useNavigate
 
 export const Login = () => {
+    const navigate = useNavigate()
 
     const handleLogin = async () => {
         try {

@@ -103,7 +103,7 @@ const { categories, conditions } = useContext(CategContext)
   }
 
   return (
-    <div>
+    <div className='mx-5'>
       <h1>Hirdetés Feladása</h1>
       <form onSubmit={handleSubmit(addNewProduct)}>
 

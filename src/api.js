@@ -26,21 +26,20 @@ export const getCategories = async () => {
 }
 
 export const saveUser = async (user) => {
-    try {
-        const userRef = doc(db, "users", user.id)
-        const userDoc = await getDocs(userRef)
-        if (!userDoc.exists()) {
-            await setDoc(doc(db, "users", user.uid), {
-                name: user.displayName,
-                email: user.email,
-                photoURL: user.photoURL,
-                role: "user",
-                createAt: serverTimestamp()
-            });
-        }
-    } catch (error) {
-        console.log(error.message)
+    const userRef = doc(db, "users", user.uid)
+    const userDoc = await getDoc(userRef)
+
+    if (!userDoc.exists()) {
+        await setDoc(userRef, {
+            name: user.displayName,
+            email: user.email,
+            photoURL: user.photoURL,
+            role: "user",
+            createAt: serverTimestamp()
+        })
     }
+
+    return true
 }
 
 export const getConditions = async () => {
@@ -69,3 +68,12 @@ export const addProduct = async (product) => {
 
     return docRef
 }
+
+export const getProducts = async () => {
+    const result = await getDocs(collection(db, "products"))
+    return result.docs.map(productDoc => ({
+        id: productDoc.id,
+        ...productDoc.data()
+    }))
+}
+

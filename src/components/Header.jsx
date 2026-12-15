@@ -23,7 +23,7 @@ export const Header = () => {
     }
 
     return (
-        <header className="bg-white shadow-sm">
+        <header className="shadow-sm bg-indigo-950">
             <div className="navbar max-w-7xl mx-auto px-4">
                 <div className="hidden sm:block flex-1">
                     <NavLink to="/" className="text-2xl font-bold text-fuchsia-600">
