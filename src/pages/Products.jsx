@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react'
 import { getProducts } from '../api'
 import { CategContext } from '../context/CategContext'
+import { SearchBar } from '../components/SearchBar'
 
 
 export const Products = () => {
@@ -11,7 +12,10 @@ export const Products = () => {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [showCategories, setShowCategories] = useState(false)
-  
+  const [selectedProduct, setSelectedProduct] = useState(null)
+
+  console.log(selectedProduct)
+
   useEffect(() => {
     const loadProducts = async () => {
       try {
@@ -45,7 +49,7 @@ export const Products = () => {
     return <p className="p-4">Termékek betöltése...</p>
   }
 
-  if (error) { 
+  if (error) {
     return <p className="p-4 text-error">{error}</p>
   }
 
@@ -53,12 +57,9 @@ export const Products = () => {
     <section className='bg-amber-50 min-h-screen p-4'>
       <h1 className="mb-4 text-2xl font-bold text-black">Hirdetések</h1>
       <div className="mb-4 flex items-start justify-center gap-2">
-        <input
-          type="search"
-          placeholder="Keresés terméknév alapján..."
-          className="input input-bordered w-full max-w-md"
-          value={searchTerm}
-          onChange={event => setSearchTerm(event.target.value)}
+        <SearchBar
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
         />
 
         <div className="relative">
@@ -73,7 +74,7 @@ export const Products = () => {
           {showCategories && (
             <div className="absolute right-0 z-10 mt-2 max-h-60 w-56 overflow-y-auto rounded-box bg-base-100 p-3 shadow">
               <label className="flex items-center gap-2">
-                <input  
+                <input
                   type="radio"
                   name="category"
                   className="radio"
@@ -123,15 +124,60 @@ export const Products = () => {
                 <p>
                   Kategória: {categories.find(category => category.id === product.categoryId)?.name}
                 </p>
-                <p>{product.description}</p>
+                <p>
+                  {
+                    product.description.length > 100
+                      ? product.description.slice(0, 100) + "..."
+                      : product.description
+                  }
+                </p>
                 <p className="font-bold">
                   {Number(product.price).toLocaleString('hu-HU')} Ft
                 </p>
+
+                <button className='btn btn-primary'
+                  onClick={() => setSelectedProduct(product)}>
+                  Érdekel
+                </button>
+
               </div>
             </article>
           ))}
         </div>
+
       )}
+      {selectedProduct && (
+        <div className="modal modal-open">
+          <div className="modal-box">
+            <h2 className="text-xl font-bold pb-3 flex justify-center">
+              {selectedProduct.title}
+            </h2>
+            {selectedProduct.images?.[0]?.url && (
+              <figure>
+                <img src={selectedProduct.images[0].url}
+                  alt={selectedProduct.title}
+                  className='h-64 w-full object-contain'>
+                </img>
+              </figure>
+            )}
+            <p className='pt-3'>{selectedProduct.description}</p>
+
+            <p className="font-bold pb-3 flex justify-center">
+              {Number(selectedProduct.price).toLocaleString('hu-HU')} Ft
+            </p>
+
+            <div className='flex justify-center'>
+              <button
+                className="btn flex justify-center"
+                onClick={() => setSelectedProduct(null)}
+              >
+                Bezárás
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </section>
   )
 }
